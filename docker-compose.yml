@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  medbot:
+    build: .
+    container_name: medbot
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - HF_MODEL=EleutherAI/gpt-neox-20b
+      - OUTPUTS_DIR=outputs
+    volumes:
+      # Mount local outputs/ so the container uses your fine-tuned adapters
+      - ./outputs:/app/outputs
+      # Cache HuggingFace model downloads between runs
+      - huggingface_cache:/root/.cache/huggingface
+    # Uncomment if you have an NVIDIA GPU and nvidia-container-toolkit installed:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+    restart: unless-stopped
+
+volumes:
+  huggingface_cache:
